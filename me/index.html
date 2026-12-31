@@ -23,10 +23,10 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}.band{padding:24px 
 <main id="main">
 <style>
 .hero{background:var(--yel);color:#15161a;padding-block:20px 24px}.top{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;margin-bottom:14px}.top button{padding:6px 14px;margin-top:10px;font-size:15px}.bal{display:block;font-weight:700;margin-bottom:12px}.bal select{display:block;width:100%;margin-top:4px;background:#fff;border-color:#15161a;color:#15161a;color-scheme:light}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two small{display:block;font-size:14px;font-weight:700;line-height:1.35;margin-top:2px}.two button{min-height:64px;font-size:19px;padding:8px}
-.menu h2{margin:26px 0 8px}.menu h2:first-child{margin-top:0}
+.menu summary{padding:16px 0;font-weight:700;border-top:1px solid var(--line);margin-top:26px;cursor:pointer}.menu h2{margin:26px 0 8px}.menu h2:first-child{margin-top:0}
 .menu button{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 16px;padding:13px 0;border:0;border-top:1px solid var(--line);border-radius:0;width:100%;text-align:left;font-weight:500}.menu svg{grid-area:1/1/3/2;width:100%;background:var(--yel);border-radius:10px;align-self:center}.menu b{font-size:18px;font-weight:900;align-self:end;line-height:1.35}.menu span{color:var(--sub);font-size:15px;line-height:1.5}
 </style>
-<div class="band hero"><div class="in"><div class="top"><div><h1>目の訓練</h1><button id="gear">設定</button></div><div id="pic"></div></div><label class="bal" for="bal">左右の配分<select id="bal"><option value="even">交互に同じ回数</option><option value="L">左目を多め</option><option value="R">右目を多め</option></select></label><div class="two"><button class="go" id="s1"></button><button class="go" id="s5">5分で全部<small>短い種目を次々に</small></button></div></div></div>
+<div class="band hero"><div class="in"><div class="top"><div><h1>目の訓練</h1><button id="gear">設定</button></div><div id="pic"></div></div><label class="bal" for="bal">左右の配分<select id="bal"><option value="even">交互に同じ回数</option><option value="L">左目を多め</option><option value="R">右目を多め</option></select></label><div class="two"><button class="go" id="s1"></button><button class="go" id="s5">5分で全部<small>短い種目を次々に</small><small>5分</small></button></div></div></div>
 <div class="band"><div class="in menu" id="menu"></div></div>
 <div class="band" style="padding-top:0"><p class="in" style="font-size:15px">痛みや、休んでも戻らない二重が出たら中止して眼科へ。目を押す、揺らす、叩く動きは入れていません。</p></div>
 </main>
@@ -58,6 +58,7 @@ const P={
 palm:front+`<path d="M16 150V104Q22 64 44 58Q76 54 76 72Q74 94 54 100L46 150ZM144 150V104Q138 64 116 58Q84 54 84 72Q86 94 106 100L114 150Z" fill="#c9824f"/>`,
 near:side+`<rect x="104" y="36" width="11" height="62" rx="4" fill="${I}"/><circle cx="104" cy="65" r="5" fill="${RED}"/>${arr(134,46,180)}${arr(134,84,0)}`,
 alt:`<g fill="none" stroke="${I}" stroke-width="4"><path d="M36 34H124M36 75H124M36 116H124"/></g>${[34,75,116].map(y=>arr(36,y,180)+arr(124,y,0)).join('')}<circle cx="80" cy="75" r="11" fill="${RED}"/>`,
+jump:`<path d="M46 60Q80 16 114 60" fill="none" stroke="${I}" stroke-width="4" stroke-dasharray="6 6"/><circle cx="40" cy="90" r="25" fill="${RED}"/><circle cx="120" cy="90" r="25" fill="${B}"/><path d="M26 80q6-9 16-8M106 80q6-9 16-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
 two:`<path d="M46 60Q80 16 114 60" fill="none" stroke="${I}" stroke-width="4" stroke-dasharray="6 6"/><circle cx="40" cy="90" r="25" fill="${RED}"/><circle cx="120" cy="90" r="25" fill="${B}"/><path d="M26 80q6-9 16-8M106 80q6-9 16-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
 mind:front+`<ellipse cx="60" cy="76" rx="13" ry="8" fill="#fff"/><circle cx="63" cy="76" r="5.5" fill="${I}"/><ellipse cx="100" cy="76" rx="13" ry="8" fill="#fff"/><circle cx="106" cy="76" r="5.5" fill="${RED}"/><path d="M146 76H122m8-8l-8 8l8 8" fill="none" stroke="${I}" stroke-width="4"/>`,
 vid:side+`<g transform="translate(112 0)"><rect y="34" width="11" height="62" rx="4" fill="${I}"/><circle cx="0" cy="65" r="5" fill="${RED}"/></g><path d="M74 65H106" stroke="${I}" stroke-width="2" stroke-dasharray="4 4"/>${arr(118,20,-90)}${arr(118,116,90)}${arr(144,65,0)}`,
@@ -76,25 +77,26 @@ far:`<path d="M0 78L42 30L74 66L104 40L160 82V150H0Z" fill="#8fd0f5"/><path d="M
 /* 種目 */
 const HOLD=()=>wide()?'画面を顔から20cmくらいに置きます。':'iPhoneを片手で持ち、顔の正面30cmくらいに構えます。',MOVE=()=>wide()?'赤い点が動きます。手は使いません。':'画面に出た方向へ、iPhoneを手で大きく動かします。',DBL='顔は止めたまま、両目で赤い点を追います。二重に見えたままで構いません。',DESK='iPhoneは机に置き、音だけ使います。',THUMB='両手の親指を立て、見えるぎりぎりまで左右に離します。',FACE='\n顔|動かさない';
 const M={
-mix:{g:9,n:'5分で全部',get s(){return MX.len},how:['iPhoneを片手で持ち、顔の正面30cmくらいに構えます。3m以上先に見る物も決めます。',()=>`1つ約16秒で、${MX.kinds}種類を次々にやります。順番は毎回変わります。`,'画面と声に合わせて動かします。二重に見えたままで構いません。',()=>MX.miss.length?`今回入らなかった${MX.miss.length}種類は、次回先に出ます。`:'','1日1回までにし、痛みが出たら「終了」を押します。']},
-palm:{g:0,n:'手のひらの中で動かす',s:150,d:'両目を覆って温めながら、ゆっくり動かす',how:['両手をこすって温め、くぼませた手のひらで両目を覆います。まぶたは押しません。','声に合わせて、手の中で両目をゆっくり動かします。片道5秒です。']},
-vid:{g:0,n:'大きく追う運動',s:0,d:'両目でiPhoneを追う。いちばんの中心',how:[HOLD,MOVE,DBL]},
-rally:{g:0,n:'テニスのラリー',get s(){return RL.len},d:'iPhoneをボールに見立て、両目で手前と遠くを追う',how:['iPhoneを片手で持ち、腕を伸ばして構えます。画面のボールを相手の球だと思って見ます。','画面に出た場所の手前までiPhoneを引き寄せ、打ち返すつもりで遠くへ伸ばします。','顔は止めたまま、両目を開けてボールを見続けます。二重に見えたままで構いません。後半は場所がばらばらになり、最後は速くなります。']},
-trk:{g:0,n:'片目ずつ、最後に両目',s:180,d:'片目ずつ手で動かして追い、最後は両目で追う',how:['腕を伸ばしてiPhoneを持ちます。','片手で片目を隠し、もう片方の手でiPhoneを大きく動かします。','顔は止めたまま、赤い点を追います。最後は両目を開けて追います。']},
-eye8:{g:0,n:'内へ寄せる運動',s:0,d:'左右それぞれの鼻側へ多めに動かす',how:[HOLD,MOVE,DBL]},
-near:{g:0,n:'近づけて離す',s:200,d:'両目で見ながら近づけて離す。続けて大きな円',how:['腕を伸ばしてiPhoneを持ちます。顔は止めたままです。','iPhoneを5秒かけて鼻先へ近づけ、5秒かけて離します。両目で赤い点を見続けます。','後半は、iPhoneを動かして顔の前に大きな円を描きます。1周10秒です。']},
-rhy:{g:0,n:'リズムで見る',s:0,d:'立てた親指を、音に合わせて両目で交互に見る',how:[DESK,THUMB,'音が鳴るたびに、両目で反対の親指へ視線を移します。']},
-alt:{g:0,n:'高さを変えて左右を見る',s:0,d:'下、真ん中、上の順に、両目で左右を交互に見る',how:[DESK,THUMB,'音が鳴るたびに、両目で反対の親指へ視線を移します。親指の高さは画面の指示で変えます。']},
-mind:{g:1,n:'内へ向ける意識で見る',s:120,d:'左右の目を鼻のほうへ向けるつもりで見る',how:['腕を伸ばしてiPhoneを持ちます。両目を開け、顔は動かしません。','画面に出たほうの目で赤い点を見に行くつもりで、その目を鼻のほうへ向けます。','10秒続けたら5秒休みます。像はそろわなくて構いません。']},
-two:{g:1,n:'2つを交互に見る',s:0,d:'ボールなど2つの物を、両目で1秒ごとに見る',how:[DESK,'手のひらくらいの立体の物を2つ用意し、目の高さに持ちます。','音が鳴るたびに、両目でもう1つの物へ視線を移します。']},
-find:{g:1,n:'数字探し',s:150,d:'片目ずつ、最後は両目で、1から10を探して押す',how:['画面の指示に出たほうの目で見ます。隠す目は手のひらで覆い、押さえません。','1から10まで、声に出しながら順に押します。','ぼやけるときは、見やすい所まで離します。']},
-flash:{g:1,n:'一瞬で数える',s:150,d:'1秒だけ出る点を、片目ずつ、最後は両目で数える',how:['画面の指示に出たほうの目で見ます。隠す目は手のひらで覆い、押さえません。','音が鳴ると、赤い点が1秒だけ出ます。','いくつあったか、数字を押します。両目のときに二重で数えにくければ「次へ」を押します。']},
-fuse:{g:1,n:'2つの絵を近づける',s:120,d:'左右の像を画面で近づけ、球が手前と奥へ動くのを見る',how:['iPhoneを横向きにし、顔の正面30cmくらいに持ちます。横にならないときは、画面の向きのロックを外します。','同じ絵が2つ並び、両目では3つか4つに見えます。目の力を抜き、下のつまみで真ん中の2つをできるだけ近づけます。重ならなくても構いません。','いちばん近づいた所で、中の赤い球が手前と奥へ動くのを見ます。1日1回だけにします。二重が前より気になる日が続いたら、この種目はやめます。']},
-wall:{g:1,n:'壁に投げて取る',s:160,d:'本物のボールを、両目で手に入るまで追う',how:['やわらかいボールを1つ用意し、壁から2mほど離れて立ちます。割れる物がない場所でします。iPhoneは見える所に立てかけます。','音が鳴ったら下からやわらかく投げ、戻ってきた球を取ります。初めは床で1回弾ませます。','両目を開けて、ボールが手に入るまで見続けます。取りにくければ、弾ませる取り方だけで続けます。']},
-ball:{g:1,n:'ボールを取る',s:120,d:'片目ずつ、最後は両目で、軽く投げて取る',how:['丸めた靴下などやわらかい物を1つ用意し、周りに物がない所に立ちます。iPhoneは見える所に立てかけます。','音が鳴ったら、顔の高さまで軽く投げて取ります。画面の指示に出たほうの目で追います。','取れなくても、最後まで目で追えば十分です。']},
-peek:{g:1,n:'のぞき穴で見る',s:180,d:'指の輪から部屋の3か所を、左右の目で見る',how:['1m以上先に、見る物を3つ決めます。','指で輪を作り、その真ん中に物が来るように片目で見ます。反対の目は閉じます。','声に合わせて目を替え、次の物へ移ります。']},
-far:{g:1,n:'遠くを見る',s:300,d:'両目で手前から遠くへ、次に遠くの3か所を順に見る',how:['窓辺や屋外で、手前、中間、遠くに目印を1つずつ決めます。','遠くには、さらに3か所を選んで1、2、3と番号を付けます。','声の場所へ鼻先を向け、両目で正面から見ます。形や数まで見ます。']}};
-const GR=['動かす','見る'],DAILY=['rally','vid','near','trk','eye8','mind'],today=()=>DAILY[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%DAILY.length],S5=['mix'];let H=1;
+mix:{g:9,n:'5分で全部',get s(){return MX.len},how:['iPhoneを片手で持ち、顔の正面30cmくらいに構えます。3m以上先に見る物も決めます。',()=>`1つ約16秒で、${MX.kinds}種類を次々にやります。目を寄せる種目を多めに入れています。順番は毎回変わります。`,'画面と声に合わせて動かします。二重に見えたままで構いません。',()=>MX.miss.length?`今回入らなかった${MX.miss.length}種類は、次回先に出ます。`:'','1日1回までにし、痛みが出たら「終了」を押します。']},
+palm:{g:5,n:'手のひらの中で動かす',s:150,d:'両目を覆って温めながら、ゆっくり動かす',how:['両手をこすって温め、くぼませた手のひらで両目を覆います。まぶたは押しません。','声に合わせて、手の中で両目をゆっくり動かします。片道5秒です。']},
+vid:{g:2,n:'大きく追う運動',s:0,d:'端まで大きく動かし、動く範囲を保つ',how:[HOLD,MOVE,DBL]},
+rally:{g:1,n:'テニスのラリー',get s(){return RL.len},d:'寄せる、離す、上下左右を同時に使う',how:['iPhoneを片手で持ち、腕を伸ばして構えます。画面のボールを相手の球だと思って見ます。','球が来た場所までiPhoneを引き寄せ、打ち返すつもりで、画面に出た奥へ伸ばします。','顔は止めたまま、両目を開けてボールを見続けます。二重に見えたままで構いません。後半は、来る場所と返す場所がばらばらになります。']},
+trk:{g:2,n:'片目ずつ、最後に両目',s:180,d:'左右それぞれの目で見て追う',how:['腕を伸ばしてiPhoneを持ちます。','片手で片目を隠し、もう片方の手でiPhoneを大きく動かします。','顔は止めたまま、赤い点を追います。最後は両目を開けて追います。']},
+eye8:{g:5,n:'内へ寄せる運動',s:0,d:'左右それぞれの鼻側へ多めに動かす',how:[HOLD,MOVE,DBL]},
+near:{g:0,n:'近づけて離す',s:200,d:'両目を鼻のほうへ寄せる力を使う',how:['腕を伸ばしてiPhoneを持ちます。顔は止めたままです。','iPhoneを5秒かけて鼻先へ近づけ、5秒かけて離します。両目で赤い点を見続けます。','後半は、iPhoneを動かして顔の前に大きな円を描きます。1周10秒です。']},
+rhy:{g:2,n:'リズムで見る',s:0,d:'視線をすばやく移す',how:[DESK,THUMB,'音が鳴るたびに、両目で反対の親指へ視線を移します。']},
+alt:{g:5,n:'高さを変えて左右を見る',s:0,d:'下、真ん中、上の順に、両目で左右を交互に見る',how:[DESK,THUMB,'音が鳴るたびに、両目で反対の親指へ視線を移します。親指の高さは画面の指示で変えます。']},
+jump:{g:0,n:'手元と遠くを交互に見る',s:101,d:'寄せる、離すを切り替える',how:['3m以上先に、見る物を1つ決めます。iPhoneは顔の正面20〜30cmに持ちます。','声に合わせて、手元の赤い点と遠くの物を交互に見ます。顔とiPhoneは動かしません。','両目を開けたまま行います。二重に見えたままで構いません。後半は少し速くなります。']},
+mind:{g:0,n:'内へ向ける意識で見る',s:120,d:'目を寄せる感覚を、自分で出せるようにする',how:['腕を伸ばしてiPhoneを持ちます。両目を開け、顔は動かしません。','画面に出たほうの目で赤い点を見に行くつもりで、その目を鼻のほうへ向けます。','10秒続けたら5秒休みます。像はそろわなくて構いません。']},
+two:{g:5,n:'2つを交互に見る',s:0,d:'ボールなど2つの物を、両目で1秒ごとに見る',how:[DESK,'手のひらくらいの立体の物を2つ用意し、目の高さに持ちます。','音が鳴るたびに、両目でもう1つの物へ視線を移します。']},
+find:{g:5,n:'数字探し',s:150,d:'片目ずつ、最後は両目で、1から10を探して押す',how:['画面の指示に出たほうの目で見ます。隠す目は手のひらで覆い、押さえません。','1から10まで、声に出しながら順に押します。','ぼやけるときは、見やすい所まで離します。']},
+flash:{g:5,n:'一瞬で数える',s:150,d:'1秒だけ出る点を、片目ずつ、最後は両目で数える',how:['画面の指示に出たほうの目で見ます。隠す目は手のひらで覆い、押さえません。','音が鳴ると、赤い点が1秒だけ出ます。','いくつあったか、数字を押します。両目のときに二重で数えにくければ「次へ」を押します。']},
+fuse:{g:1,n:'2つの絵を近づける',s:120,d:'左右の像をそろえる手がかりを探す',how:['iPhoneを横向きにし、顔の正面30cmくらいに持ちます。横にならないときは、画面の向きのロックを外します。','同じ絵が2つ並び、両目では3つか4つに見えます。目の力を抜き、下のつまみで真ん中の2つをできるだけ近づけます。重ならなくても構いません。','いちばん近づいた所で、中の赤い球が手前と奥へ動くのを見ます。1日1回だけにします。二重が前より気になる日が続いたら、この種目はやめます。']},
+wall:{g:1,n:'壁に投げて取る',s:160,d:'本物の球で、距離とタイミングを読む',how:['やわらかいボールを1つ用意し、壁から2mほど離れて立ちます。割れる物がない場所でします。iPhoneは見える所に立てかけます。','音が鳴ったら下からやわらかく投げ、戻ってきた球を取ります。初めは床で1回弾ませます。','両目を開けて、ボールが手に入るまで見続けます。取りにくければ、弾ませる取り方だけで続けます。']},
+ball:{g:5,n:'ボールを取る',s:120,d:'片目ずつ、最後は両目で、軽く投げて取る',how:['丸めた靴下などやわらかい物を1つ用意し、周りに物がない所に立ちます。iPhoneは見える所に立てかけます。','音が鳴ったら、顔の高さまで軽く投げて取ります。画面の指示に出たほうの目で追います。','取れなくても、最後まで目で追えば十分です。']},
+peek:{g:5,n:'のぞき穴で見る',s:180,d:'指の輪から部屋の3か所を、左右の目で見る',how:['1m以上先に、見る物を3つ決めます。','指で輪を作り、その真ん中に物が来るように片目で見ます。反対の目は閉じます。','声に合わせて目を替え、次の物へ移ります。']},
+far:{g:5,n:'遠くを見る',s:300,d:'両目で手前から遠くへ、次に遠くの3か所を順に見る',how:['窓辺や屋外で、手前、中間、遠くに目印を1つずつ決めます。','遠くには、さらに3か所を選んで1、2、3と番号を付けます。','声の場所へ鼻先を向け、両目で正面から見ます。形や数まで見ます。']}};
+const GR=['目を寄せる','テニスの動きと左右の像','目を動かす'],DAILY=['near','rally','jump','mind'],today=()=>DAILY[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%DAILY.length],S5=['mix'];let H=1;
 const dur=k=>SQ[k]?SQ[k].reduce((a,v)=>a+6+Math.ceil(v[1]*H)*v[2]*(v[4]?S.spd:1),0):M[k].s,mins=k=>Math.max(1,Math.round(dur(k)/60));
 
 /* 動き：u は外側、y は上が正。a は 0 から 1 で1回分 */
@@ -104,7 +106,7 @@ const mir=v=>{const w=t=>t.replace(/[IO]/g,z=>z==='I'?'O':'I');return[w(v[0]),v[
 const LOW=n=>mk('下のほうで左右',n,3,a=>[cs(a),-.85],'I O','胸の高さで、iPhoneを左右いっぱいに動かす'),DIA=n=>mk('Oの上からIの下へ',n,3,a=>[cs(a)*.85,cs(a)*.85],'I下 O上','iPhoneをO上からI下へ、斜めに動かす'),NOSE=n=>mk('Iの端で上下',n,3,a=>[-.9,cs(a)],'下 上','iPhoneをIの端に寄せ、そのまま上下に動かす'),DIP=n=>mk('真ん中からIの下へ',n,3,a=>[-.9*mv(a),-.9*mv(a)],'I下 真ん中','iPhoneを真ん中からI下へ動かし、真ん中へ戻す'),C1=mk('ゆっくり円',5,10,a=>[-cs(a),-sn(a)],'下 O 上 I','iPhoneを動かして、顔のまわりに大きな円を描く'),C2=mk('逆まわりの円',5,10,a=>[-cs(a),sn(a)],'上 O 下 I','iPhoneを動かして、逆まわりに大きな円を描く');
 const TH=t=>()=>`手|${t}`+'\n目|音が鳴ったら、両目で反対の親指を見る'+FACE,TW=t=>()=>`手|${t}`+'\n目|音が鳴ったら、両目でもう1つの物を見る'+FACE;
 const duo=(F,n,a,b)=>ev()?[F(n),mir(F(n)),F(n),mir(F(n))]:[F(a),mir(F(b))];
-let SQ;const build=()=>SQ={vid:[mk('横に大きく',15,3,a=>[cs(a),0],'I O','iPhoneを左右いっぱいに動かす'),...duo(NOSE,4,10,5),...duo(DIA,4,10,5),LOW(15),C1,C2],eye8:[...duo(DIP,4,10,6),...duo(NOSE,3,8,5),LOW(8),C1,C2],
+let SQ;const build=()=>SQ={vid:[mk('横に大きく',15,3,a=>[cs(a),0],'I O','iPhoneを左右いっぱいに動かす'),...duo(NOSE,4,10,5),...duo(DIA,4,10,5),C1],eye8:[...duo(DIP,4,10,6),...duo(NOSE,3,8,5),LOW(8),C1,C2],
 rhy:[['左右を交互に',15,2,hop([1,0],[-1,0]),,TH('両手の親指を目の高さで左右に離す')],['少し速く',20,1.4,hop([1,0],[-1,0]),,TH('親指の場所はそのまま。音が速くなる')],['Iの上とIの下',ev()?10:12,2,hop([-.9,.9],[-.9,-.9]),,TH('両手の親指をIに寄せ、上と下に離す')],['Oの上とOの下',ev()?10:8,2,hop([.9,.9],[.9,-.9]),,TH('両手の親指をOに寄せ、上と下に離す')]],
 alt:[['下のほうで左右',20,1.6,hop([1,-.8],[-1,-.8]),,TH('両手の親指を胸の高さで左右に離す')],['真ん中で左右',20,1.6,hop([1,0],[-1,0]),,TH('両手の親指を目の高さへ動かす')],['上のほうで左右',20,1.6,hop([1,.8],[-1,.8]),,TH('両手の親指をおでこより上へ動かす')],['途中から速く',8,8,a=>{const t=a*8,i=t<6?Math.floor(t):6+Math.floor((t-6)*2);return[i%2?-1:1,0]},,TH('両手の親指を目の高さへ戻す。途中で音が速くなる')]],
 two:[['左右の2つを交互に',15,2,hop([1,0],[-1,0]),,TW('2つの物を目の高さで左右に持つ')],['場所を変えて交互に',15,2,hop([.8,.7],[-.8,-.7]),,TW('1つを斜め上、もう1つを斜め下へ動かす')],['手元と遠くを交互に',15,2,hop([0,-.8],[0,.8]),,TW('1つだけ手元に持つ。もう1つは2〜3m先の物にする')]]};build();
@@ -116,6 +118,7 @@ rally:()=>RL.a,
 wall:()=>{const m=(h,z)=>`手|${h}\n目|両目を開けて、ボールが手に入るまで見続ける\n足|${z}`;return[[0,'構える','ボールを持って、壁から2m離れて立ちます','手|やわらかいボールを両手で持つ\n目|両目で壁を見る\n足|壁から2mほど離れて立つ',{w:0}],[6,'弾ませて取る','1回弾ませて、両手で取ります',m('下からやわらかく壁へ投げ、床で1回弾んだ球を両手で取る','動いて取りにいく'),{w:1}],[63.6,'弾ませずに取る','次は、弾ませずに両手で取ります',m('下からやわらかく壁へ投げ、弾む前に両手で取る','取りにくければ壁に少し近づく'),{w:2}],[111.6,'反対の手で取る','片手で投げて、反対の手で取ります',m('片手で壁へ投げ、反対の手で取る。毎回、手を替える','動いて取りにいく'),{w:2}]]},
 near:()=>{const a=[],n=t=>`手|${t}\n目|両目で赤い点を見続ける`+FACE;for(let i=0;i<10;i++)a.push([i*10,'iPhoneを\n近づける',i?'近づけて':'iPhoneを、5秒で鼻先へ近づけて',n('iPhoneを鼻先まで、5秒かけて近づける')],[i*10+5,'iPhoneを\n離す',i?'離して':'5秒で離して',n('腕が伸びきるまで、5秒かけてiPhoneを離す')]);for(let i=0;i<10;i++)a.push([100+i*10,i<5?'iPhoneで\n円を描く':'iPhoneで\n逆まわり',i===0?'iPhoneで、顔の前に大きな円を描きます。1周10秒':i===5?'逆まわり':`${i%5+1}周目`,n(i<5?'iPhoneを動かして、顔の前に大きな円を描く。1周10秒':'iPhoneを動かして、逆まわりに円を描く。1周10秒')]);return a},
 mix:()=>MX.a,
+jump:()=>{const m=t=>'手|iPhoneを顔の前で止めておく\n目|両目で'+t+FACE,a=[[0,'手元と遠く\n交互に見る','手元と遠くを、交互に見ます',m('手元の赤い点と、3m以上先の物を交互に見る'),{f:0}]];let t=5;for(let i=0;i<20;i++){const d=i<8?3:2;a.push([t,'手元','手元',m('手元の赤い点を見る'),{f:0}],[t+d,'遠く','遠く',m('3m以上先の物を見る'),{f:.5}]);t+=2*d}return a},
 mind:()=>Array.from({length:8},(_,i)=>{const e=ORD()[i>5?2:ev()?i%2:i<3?0:i<5?1:2];return[[i*15,e+'を\n鼻のほうへ',`${e}を、鼻のほうへ`,`手|iPhoneは動かさない\n目|両目を開け、${e}を鼻のほうへ寄せるつもりで10秒`+FACE],[i*15+10,'力を抜く','抜いて','手|iPhoneは動かさない\n目|力を抜いて5秒休む']]}).flat(),
 trk:()=>{const p=(t,e,w,l,g)=>[t,(g==='円を描くように'?'iPhoneで円':'iPhoneを'+g)+'\n'+e+'で追う',l,cov(e,g==='円を描くように'?'iPhoneを動かして大きな円を描く':`iPhoneを${g}大きく動かす`,'赤い点を追い続ける')+FACE],G=good(),D=bad();if(ev())return[...['左右','上下','斜め'].flatMap((g,i)=>[D,G].map((e,j)=>p((i*2+j)*18,e,0,`${e===D?G:D}を隠して、${e}で${g}へ`,g+'に'))),p(108,'両目',0,'両目を開けて追います。左右へ','左右に'),p(132,'両目',0,'上下へ','上下に'),p(156,'両目',0,'大きな円を、ゆっくり','円を描くように')];return[p(0,G,0,`${D}を隠して、${G}で追います。左右へ`,'左右に'),p(20,G,0,'上下へ','上下に'),p(40,D,0,`隠す目を替えて、${D}で追います。左右へ`,'左右に'),p(65,D,0,'上下へ','上下に'),p(85,D,0,'斜めへ','斜めに'),p(105,'両目',0,'両目を開けて追います。左右へ','左右に'),p(130,'両目',0,'上下へ','上下に'),p(155,'両目',0,'大きな円を、ゆっくり','円を描くように')]},
 peek:()=>[0,1,2].flatMap(i=>[good(),bad()].map((e,j)=>[i*60+j*30,e+'で見る',j?`${e}に替えて`:`${i+1}つ目。${e}で、輪の真ん中に入れて`,`手|指で輪を作り、${i+1}つ目の物を輪の真ん中に入れる\n目|${e===bad()?good():bad()}を閉じ、${e}だけで見る`+FACE])),
@@ -123,11 +126,11 @@ ball:()=>ORD().map((e,i)=>[i*40,e+'で取る',e==='両目'?'両目を開けて�
 far:()=>{const a=[],w=['手前','中間','遠く'];let k=0;for(let i=0;i<24;i++){k=(k+1+Math.floor(Math.random()*2))%3;a.push([i*5,w[k],w[k],`顔|${w[k]}の目印へ鼻先を向ける\n目|両目でその目印を5秒見る`])}for(let i=0;i<40;i++){k=i<20?i%3:(k+1+Math.floor(Math.random()*2))%3;a.push([120+i*3,'遠くの'+(k+1),(i?'':'遠くの3か所を順に。')+'いち,に,さん'.split(',')[k],`顔|遠くの${k+1}番へ鼻先を向ける\n目|両目でそこを3秒見る`])}const f=(t,e,n)=>a.push([t,e+'で遠く',e==='両目'?'両目を開けて、同じ1点を見続けて':`${e}だけで、遠くの1点を見続けて`,(e==='両目'?'手|下ろす\n目|両目を開けて':`手|片手で${e===bad()?good():bad()}を隠す\n目|${e}だけで`)+`、遠くの1点を${n}秒見続ける`+FACE]);if(ev()){f(240,'左目',20);f(260,'右目',20);f(280,'両目',20)}else{f(240,bad(),30);f(270,'両目',30)};return a}};
 
 /* テニスのラリー：引き寄せて、遠くへ返す */
-const RM='手|iPhoneを画面の場所まで引き寄せ、打ち返すつもりで遠くへ伸ばす\n目|両目を開けて、ボールを見続ける'+'\n顔|動かさない',RW={右:[1,0],左:[-1,0],正面:[0,0],上:[0,1]};
-const hits=(ws,d)=>ws.flatMap(w=>[[d,'iPhoneを\n'+w+(w==='正面'?'の鼻先へ':'の手前へ'),w,RM,{q:RW[w],z:1,d}],[d,'iPhoneを\n遠くへ','返す',RM,{q:RW[w],z:0,d}]]);
+const RM='手|球が来た場所までiPhoneを引き寄せ、画面の奥の方向へ打ち返すように伸ばす\n目|両目を開けて、ボールを見続ける'+'\n顔|動かさない',RW={右:[92,16],左:[-92,16],正面:[0,22],高い球:[56,-60],低い球:[-50,80]},RF={左奥:-1,正面奥:0,右奥:1};
+const hits=(ws,d,fs)=>{let x=0;return ws.flatMap((w,i)=>{const g=Object.keys(RF)[fs?fs[i]:1],y=RF[g],a=[[d,'iPhoneを\n'+({正面:'鼻先へ',高い球:'高い所の手前へ',低い球:'低い所の手前へ'}[w]||w+'の手前へ'),w,RM,{q:RW[w],x,z:1,d}],[d,'iPhoneを\n'+g+'へ',fs?g:'返す',RM,{q:RW[w],x:y,z:0,d}]];x=y;return a})},FS=n=>Array.from({length:n},()=>Math.floor(Math.random()*3));
 let RL={a:[],len:0};
-function newRally(){const v=S.spd,a=[];let t=0;const put=l=>l.forEach((c,i)=>{a.push([t,c[1],c[2],c[3],c[4]]);t+=c[0]}),pick=n=>{const o=[];while(o.length<n){const w=Object.keys(RW)[Math.floor(Math.random()*4)];if(w!==o.at(-1))o.push(w)}return o},L=(d,n,l)=>[d,n,l,RM,{q:[0,0],z:0,d,s:1,h:1}];
- put([L(6,'ラリー\n左右を交互に','腕を伸ばして構えます。左右を交互に'),...hits(Array.from({length:10},(_,i)=>i%2?'左':'右'),1.8*v),L(5,'ラリー\n場所はばらばら','次は、場所がばらばらです'),...hits(pick(14),1.6*v),L(5,'ラリー\n速く','最後は速く'),...hits(pick(14),1.2*v)]);RL={a,len:t}}
+function newRally(){const v=S.spd,a=[];let t=0;const put=l=>l.forEach((c,i)=>{a.push([t,c[1],c[2],c[3],c[4]]);t+=c[0]}),pick=n=>{const o=[];while(o.length<n){const w=Object.keys(RW)[Math.floor(Math.random()*5)];if(w!==o.at(-1))o.push(w)}return o},L=(d,n,l)=>[d,n,l,RM,{q:RW.正面,x:0,z:0,d,s:1,h:1}];
+ put([L(6,'ラリー\n左右を交互に','腕を伸ばして構えます。左右を交互に'),...hits(Array.from({length:10},(_,i)=>i%2?'左':'右'),1.8*v),L(5,'ラリー\n場所はばらばら','次は、来る場所も返す場所もばらばらです'),...hits(pick(14),1.7*v,FS(14)),L(5,'ラリー\n速く','最後は速く'),...hits(pick(14),1.3*v,FS(14))]);RL={a,len:t}}
 
 /* 5分で全部：短い種目を詰める。入らなかった分は次回に先に出す */
 const mixUp=l=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -139,25 +142,22 @@ function pool(){const v=S.spd,D=bad(),G=good(),X=inn(),O=out(),P={};
  mv('yoko','m','左右','左右',four(['右','左'],3));
  mv('tate','m','上下','上下',four(['上','下'],3));
  mv('naname','m','斜め','斜め',['右上','左下','右上','左下','左上','右下','左上','右下'],'両目',undefined,1.75);
- mv('hashi','m','端で上下','端に寄せて、上下',ev()?[up(sx(X)),dn(sx(X)),up(sx(X)),dn(sx(O)),up(sx(O)),dn(sx(O))]:[up(sx(X)),dn(sx(X)),up(sx(X)),dn(sx(X)),up(sx(O)),dn(sx(O))],'両目',`iPhoneを${X}の端で上下に動かし、次に${O}の端でも上下に動かす`);
- mv('mune','m','胸の高さで左右','胸の高さで、左右',four([['右',[1,.8]],['左',[-1,.8]]],3),'両目','iPhoneを胸の高さまで下げ、左右に大きく動かす');
  for(const[id,e]of[['hidari','左目'],['migi','右目']])mv(id,'e',e+'だけ',e+'だけで。反対の目を隠して',['右','左','上','下','右','左'],e);
  const cm=cov('両目','iPhoneを動かして、顔のまわりに大きな円を描く','赤い点を追い続ける')+FACE;P.en=['m',[[4,'円\n両目で追う','円を描きます',cm,{at:[0,0],to:[0,-1],e:'両目'}],...mixUp([1,-1]).map(c=>[6*v,`iPhoneで\n${c>0?'右':'左'}まわり`,`${c>0?'右':'左'}まわり`,cm,{c,d:6*v,e:'両目'}])]];
  const nm=z=>`手|${z}\n目|両目で赤い点を見続ける`+FACE,near=(d,h)=>[d,'iPhoneを\n近づける','近づけて',nm('iPhoneを鼻先まで近づける'),{z:0,d}],away=d=>[d,'iPhoneを\n離す','離して',nm('腕が伸びきるまでiPhoneを離す'),{z:2,d}],L0=(n,l)=>[4,n+'\n両目で見る',l,nm('腕を伸ばしてiPhoneを持つ'),{z:3}];
  P.chika=['n',[L0('近づけて離す','近づけて、離します'),near(3),away(3),near(3),away(3)]];
  P.tome=['n',[L0('鼻先で止める','鼻先で止めます'),near(3),[7,'鼻先で\n止める','止めて。両目を鼻のほうへ','手|iPhoneを鼻先で止める\n目|両目を鼻のほうへ寄せるつもりで7秒'+FACE,{z:1}],away(3)]];
- for(const[id,n,pos,x,y,ch]of[['r1','左右',[1,0],'右いっぱいに','左いっぱいに'],['r2','斜め',[.9,-.9],'右上に','左下に'],['r3','逆の斜め',[.9,.9],'右下に','左上に'],['r4','速さが変わる',[1,0],'右いっぱいに','左いっぱいに',1]]){const W='リズム\n'+n,m=`手|右手のiPhoneを${x}、左手の親指を${y}構える\n目|音が鳴ったら、両目で赤い点と親指を交互に見る`+FACE;P[id]=['r',[[4,W,'リズム、'+n,m,{r:pos,b:0}],...(ch?[1,1,1,1,.5,.5,.5,.5,1,1,1,1,.5,.5,.5,.5]:Array(12).fill(1)).map((d,i)=>[d,W,'',m,{r:pos,b:i%2}])]]}
- P.tennis=['t',[[4,'ラリー\n両目で追う','テニスのラリー',RM,{q:[0,0],z:0,d:4,h:1}],...hits(mixUp(Object.keys(RW)),1.5*v)]];
+ for(const[id,n,pos,x,y,ch]of[['r1','左右',[1,0],'右いっぱいに','左いっぱいに'],['r4','速さが変わる',[1,0],'右いっぱいに','左いっぱいに',1]]){const W='リズム\n'+n,m=`手|右手のiPhoneを${x}、左手の親指を${y}構える\n目|音が鳴ったら、両目で赤い点と親指を交互に見る`+FACE;P[id]=['r',[[4,W,'リズム、'+n,m,{r:pos,b:0}],...(ch?[1,1,1,1,.5,.5,.5,.5,1,1,1,1,.5,.5,.5,.5]:Array(12).fill(1)).map((d,i)=>[d,W,'',m,{r:pos,b:i%2}])]]}
+ P.tennis=['t',[[4,'ラリー\n両目で追う','テニスのラリー',RM,{q:RW.正面,x:0,z:0,d:4,h:1}],...hits(mixUp(Object.keys(RW)).slice(0,4),1.5*v,FS(4))]];
  const fm=t=>'手|iPhoneを顔の前で持ったまま、動かさない\n目|両目で'+t;P.enkin=['n',[[4,'手元と遠く\n両目で見る','手元と遠くを交互に',fm('手元の赤い点と、3m以上先の物を交互に見る'),{f:0}],...four([[2,'手元','手元',fm('手元の赤い点を見る'),{f:0}],[2,'遠く','遠く',fm('3m以上先の物を見る'),{f:.5}]],3)]];
  const im=t=>'手|iPhoneは顔の前で止めておく\n目|両目を開け、'+t+FACE;P.uchi=['i',[[4,'鼻のほうへ\n寄せる','鼻のほうへ寄せます',im('画面に出た目を鼻のほうへ寄せる'),{i:''}],...(ev()?['左目','右目','両目']:[D,G,'両目']).map(e=>[4,e+'を\n鼻のほうへ',e+'を内へ',im(e+'を鼻のほうへ寄せるつもりで4秒'),{i:e}])]];
- const pk=e=>`手|空いた手の指で輪を作り、3m以上先の物を輪に入れる\n目|${e===D?G:D}を閉じ、${e}だけで見る`;P.nozoki=['e',[[4,'のぞき穴','指の輪からのぞきます',pk(G),{n:G,big:1}],[6,G+'で見る',G+'で',pk(G),{n:G,big:1}],[6,D+'で見る',D+'で',pk(D),{n:D,big:1}]]];
  return P}
 let MX={a:[]};
 function newMix(){newRally();const P=pool(),ids=Object.keys(P),len=k=>P[k][1].reduce((a,c)=>a+c[0],0),max=291.01,first=load('ryogan-next',[]).filter(k=>P[k]),miss=[],use=[];let sum=0;
  const put=k=>{if(sum+len(k)>max)return 0;use.push(k);sum+=len(k);return 1};
  const fav=S.eye==='L'?'hidari':'migi';if(!ev())put(fav);
  [...first,...mixUp(ids.filter(k=>!first.includes(k)))].forEach(k=>put(k)||miss.push(k));
- mixUp(ids).forEach(k=>{if(!miss.length)put(k)});
+ mixUp(['chika','tome','enkin','tennis','uchi']).forEach(k=>{if(!miss.length)put(k)});
  let o=use,z=1e9;for(let i=0;i<300&&z;i++){const c=mixUp(use),b=c.reduce((n,k,j)=>n+(j&&(c[j-1]===k?9:P[k][0]!=='m'&&P[c[j-1]][0]===P[k][0]?1:0)),0);if(b<z){z=b;o=c}}
  const a=[];let t=0;o.forEach((k,i)=>P[k][1].forEach((c,j)=>{a.push([t,c[1],c[2],c[3],{...c[4],s:j?0:1,no:`${i+1}/${o.length}`}]);t+=c[0]}));
  a.push([t,'休む','終わりです。目を覆って休みます','手|iPhoneを置き、手のひらで両目を軽く覆う\n目|閉じて休む',{s:1,big:1,no:''}]);MX={a,len:300,miss,ids:o,kinds:new Set(o).size}}
@@ -206,25 +206,25 @@ const BT=2.4,palmV=(w,t)=>{const z=Math.min(1,t/4);return/右へ/.test(w)?[2*z-1
 function dBeat(x,q){const[a,b]=q.r,on=q.b?[-a,-b]:[a,b],P=[a*118,b*66+4],T=[-a*118,-b*66+4];face(x,[on[0],-on[1]],[on[0],-on[1]]);armTo(x,...P);phone(x,...P);thumb(x,...T);const z=q.b?T:P;ringO(x,z[0],z[1]-(q.b?8:0),q.b?27:31)}
 const PD=k=>k==='wall'?3.2:BT,RZ=(q,t)=>{const z=Math.min(1,t/(q.d*.85)),e=z*z*(3-2*z);return q.h?0:q.z?e:1-e};
 const tball=(x,a,b,r)=>{el(x,a,b,r,r,'#c8e02c');x.strokeStyle='#fff';x.lineWidth=r*.17;x.save();x.beginPath();x.arc(a,b,r,0,7);x.clip();[-1,1].forEach(s=>{x.beginPath();x.arc(a+s*r*1.25,b,r*.95,0,7);x.stroke()});x.restore();x.strokeStyle=I;x.lineWidth=Math.max(2,r*.12);x.beginPath();x.arc(a,b,r,0,7);x.stroke()};
-function dRally(x,q,t){const z=RZ(q,t),N=q.q[1]?[58,-58]:[q.q[0]*96,24],F=[0,-74],a=F[0]+(N[0]-F[0])*z,b=F[1]+(N[1]-F[1])*z,s=.55+z*.85,v=[a/96,-(b-4)/80];face(x,v,v);x.setLineDash([5,7]);ln(x,[F,N],2.5,B);x.setLineDash([]);if(z>.35)armTo(x,a,b+8);rr(x,a-13*s,b-24*s,26*s,48*s,5*s,I);tball(x,a,b,9*s)}
+function dRally(x,q,t){const z=RZ(q,t),N=q.q,F=[q.x*88,-76],a=F[0]+(N[0]-F[0])*z,b=F[1]+(N[1]-F[1])*z,s=.55+z*.85,v=[a/96,-(b-4)/80];face(x,v,v);x.setLineDash([5,7]);ln(x,[F,N],2.5,B);x.setLineDash([]);if(z>.35)armTo(x,a,b+8);rr(x,a-13*s,b-24*s,26*s,48*s,5*s,I);tball(x,a,b,9*s)}
 function dWall(x,t,m){const p=m?t%3.2/3.2:0,H=[-62,24],Q=[116,-28],arc=(A,C,z,h)=>[A[0]+(C[0]-A[0])*z,A[1]+(C[1]-A[1])*z-Math.sin(z*Math.PI)*h];let c=H;if(p>.1&&p<.4)c=arc(H,Q,(p-.1)/.3,26);else if(p>=.4&&p<.78){const z=(p-.4)/.38;c=m===1?z<.5?arc(Q,[22,74],z*2,6):arc([22,74],H,z*2-1,26):arc(Q,H,z,22)}
  rr(x,128,-100,26,190,2,B);ln(x,[[-158,90],[154,90]],5,I);x.save();x.translate(-160,-26);x.scale(.75,.75);x.fillStyle=SK;x.fill(pSide);x.fillStyle=I;x.fill(pHair);el(x,68,65,6,5,'#fff');const g=Math.atan2(c[1]-22.75,c[0]+109);el(x,69+Math.cos(g)*2.5,65+Math.sin(g)*2.5,3,3,I);x.restore();x.setLineDash([5,6]);ln(x,[[-103,23],c],2,I);x.setLineDash([]);const h=p>.12&&p<.72?[-66,34]:H;ln(x,[[-120,74],[-92,70],[h[0]-4,h[1]+12]],12,SK);tball(x,...c,11)}
 /* 種目 k の手本を1こま描く。w は今の合図、t は合図からの秒数 */
 function demo(x,k,w,t,o={}){
- if(k==='wall')return dWall(x,t,o.g?o.g[4].w:/弾ませず/.test(w)?2:1);if(k==='rally')return dRally(x,o.g[4],t);
+ if(k==='wall')return dWall(x,t,o.g?o.g[4].w:/弾ませず/.test(w)?2:1);if(k==='rally')return dRally(x,o.g[4],t);if(k==='jump')return dHop(x,'two',2,hop([0,-.8],[0,.8]),(o.g?o.g[4].f:/遠/.test(w)?.5:0),1);
  if(k==='palm')return dPalm(x,palmV(w,t),/右へ/.test(w)?[1,0]:/左へ/.test(w)?[-1,0]:/上へ/.test(w)?[0,1]:/下へ/.test(w)?[0,-1]:0);if(k==='ball')return dBall(x,t,eyeOf(w));if(k==='peek')return dPeek(x,t,w,o.n||1);if(k==='far')return dFar(x,t,w,o.part);
  if(k==='trk')return dMove(x,DIRS(w,t/4),eyeOf(w));if(k==='mind')return dMind(x,eyeOf(w),/鼻/.test(w)?Math.min(1,t/1.5):0);
  if(k==='near')return/円|逆/.test(w)?dMove(x,[(/逆/.test(w)?-1:1)*sn(t/10)*.8,-cs(t/10)]):dNear(x,/近/.test(w)?1-Math.min(1,t/5):Math.min(1,t/5));
  if(k==='mix'){const q=o.g[4],e=eyeOf(q.e||'');if(q.c)return dMove(x,[q.c*sn(t/q.d),-cs(t/q.d)],e);if(q.to){const z=Math.min(1,t/1.2);return dMove(x,[0,1].map(i=>q.at[i]+(q.to[i]-q.at[i])*z),e)}if(q.z!=null)return dNear(x,q.z===0?1-Math.min(1,t/3):q.z===1?0:q.z===3?1:Math.min(1,t/3));if(q.i!=null)return dMind(x,q.i?eyeOf(q.i):'',q.i?Math.min(1,t):0);if(q.n)return dPeek(x,t,q.n,1);if(q.q)return dRally(x,q,t);if(q.r)return dBeat(x,q);if(q.f!=null)return dHop(x,'two',2,hop([0,-.8],[0,.8]),q.f,1);face(x,[0,0],[0,0]);palmH(x,-1);palmH(x,1)}}
 /* はじめる前の手本：短い例をくり返す */
-const LOOP={wall:[['弾ませて',6.4],['弾ませず',6.4]],palm:[['両目を右へ',3],['両目を左へ',3],['両目を上へ',3],['両目を下へ',3]],trk:[['左右 左目',4],['左右 右目',4],['上下 両目',4]],near:[['近づける',5],['離す',5]],mind:[['左目 鼻',3],['休む',1.5],['右目 鼻',3],['休む',1.5]],ball:[['左目',2*2.4],['右目',2*2.4],['両目',2*2.4]],peek:[['右目',3],['左目',3]],far:[['手前',2],['中間',2],['遠く',2]]};
+const LOOP={jump:[['手元',2],['遠く',2]],wall:[['弾ませて',6.4],['弾ませず',6.4]],palm:[['両目を右へ',3],['両目を左へ',3],['両目を上へ',3],['両目を下へ',3]],trk:[['左右 左目',4],['左右 右目',4],['上下 両目',4]],near:[['近づける',5],['離す',5]],mind:[['左目 鼻',3],['休む',1.5],['右目 鼻',3],['休む',1.5]],ball:[['左目',2*2.4],['右目',2*2.4],['両目',2*2.4]],peek:[['右目',3],['左目',3]],far:[['手前',2],['中間',2],['遠く',2]]};
 function dIntro(x,k,t){if(k==='fuse'){const q=Math.sin(t*Math.PI/2),g=78-28*(.5-.5*Math.cos(t*.7));plate(x,-g,-22,38,q*7,1+q*.14,-1);plate(x,g,-22,38,q*7,1+q*.14,1);rr(x,-90,66,180,8,4,'#fff');el(x,(g-64)*4,70,13,13,B);return}if(k==='rally'){const a=RL.a,u=6+t%(a.at(-1)[0]-6);let i=0;while(a[i+1]&&a[i+1][0]<=u)i++;return demo(x,k,'',u-a[i][0],{g:a[i]})}if(k==='mix'){const a=CU.mix(),u=t%a.at(-1)[0];let i=0;while(a[i+1][0]<=u)i++;return demo(x,k,'',u-a[i][0],{g:a[i]})}if(LOOP[k]){const T=LOOP[k].reduce((a,v)=>a+v[1],0);let u=t%T;for(const[w,d]of LOOP[k]){if(u<d)return demo(x,k,w,u);u-=d}}
  const g=S.eye==='L'?-1:1;if(SQ[k]){const N=SQ[k].length,i=Math.floor(t/6)%N,v=SQ[k][i],p=v[3](t%6/(v[4]?6/Math.max(1,Math.round(6/v[2])):v[2]*(v[2]>5?1:1))%1);return v[4]?dMove(x,[g*p[0],-p[1]]):dHop(x,k,i,v[3],t%6/v[2]%1,g)}
  if(k==='find'){const P1=[[-95,-30],[60,-55],[-20,10],[100,20],[-70,65]],n=Math.floor(t)%6;P1.forEach((q,i)=>{NT(x,i+1,...q,44,i<n?'#9a7a10':I)});if(n<5){const q=P1[n];ringO(x,q[0],q[1],30-Math.min(6,t%1*18));ln(x,[[q[0]+34,q[1]+62],[q[0]+12,q[1]+24]],15,SK)}return}
  if(k==='flash'){const u=t%4.5;rr(x,-75,-88,150,120,10,'#fff');if(u<1)[[-40,-58],[35,-62],[0,-28],[-35,2],[42,-2]].forEach(q=>el(x,...q,10,10,RED));else NT(x,'?',0,-28,60);[4,5,6,7].forEach((n,i)=>{const on=n===5&&u>2.6;rr(x,-114+i*60,48,48,44,8,on?B:'#fff');NT(x,n,-90+i*60,71,26,on?'#fff':I)});if(u>1.8)ln(x,[[-4,122],[-22,92]],14,SK)}}
 
 /* 画面 */
-function show(){$('s1').innerHTML=`今日の1種目<small>${M[today()].n} ${mins(today())}分</small>`;$('menu').innerHTML=GR.map((g,i)=>`<h2>${g}</h2>`+Object.keys(M).filter(k=>M[k].g===i).map(k=>`<button data-m="${k}">${sv(0,P[k],M[k].n)}<b>${M[k].n} ${mins(k)}分</b><span>${M[k].d}</span></button>`).join('')).join('')}
+function show(){$('s1').innerHTML=`今日の1種目<small>${M[today()].n}</small><small>${mins(today())}分</small>`;const li=i=>Object.keys(M).filter(k=>M[k].g===i).map(k=>`<button data-m="${k}">${sv(0,P[k],M[k].n)}<b>${M[k].n} ${mins(k)}分</b><span>${M[k].d}</span></button>`).join('');$('menu').innerHTML=GR.map((g,i)=>`<h2>${g}</h2>`+li(i)).join('')+`<details><summary>外した種目</summary>${li(5)}</details>`}
 $('gear').onclick=()=>{run=null;q=[];$('ov').hidden=false;ctl(false);$('h1').textContent='';pane(`<h2>設定</h2><label for="spd">動きの速さ<select id="spd"><option value="1">ふつう</option><option value="1.35">ゆっくり</option><option value="0.8">速め</option></select></label><label class="ck" for="voice"><input type="checkbox" id="voice">声で案内する</label><button id="vt">声を試す</button><p>聞こえないときは、iPhoneの消音を解除して音量を上げてください。</p><button class="go" id="cl">閉じる</button>`);$('spd').value=String(S.spd);$('voice').checked=S.voice;$('spd').onchange=e=>{S.spd=+e.target.value;keepS()};$('voice').onchange=e=>{S.voice=e.target.checked;keepS()};$('vt').onclick=()=>{audio();tone(780);say('こんな声で案内します')};$('cl').onclick=close};
 
 /* 運動の進行 */
@@ -258,7 +258,7 @@ function drawM(){const c=cur,[x,W,H]=fit(),[,N,T,f,w]=c.vs[c.i],e=c.e+(c.off?0:M
   dot(x,W/2,cy,24);x.fillStyle=I;const tk=w.split(' ').at(-1).replace('I',inn()).replace('O',out());x.font='900 36px sans-serif';x.fillText(e<0?tk+'に構える':`iPhoneを${c.word||tk}へ`,W/2,cy+150);if(e<0){x.font='900 54px sans-serif';x.fillText(Math.max(1,Math.ceil(-e)),W/2,cy-75)};if(H<430)return;const my=H-60,to=v=>[W/2+v[0]*58,my+v[1]*38];x.strokeStyle='#cfd2d8';x.lineWidth=4;x.beginPath();for(let i=0;i<=60;i++)x.lineTo(...to(at(i/60)));x.stroke();const m=to(p);x.fillStyle=B;x.fillRect(m[0]-6,m[1]-10,12,20);return}
  if(!w){if(e<0){x.fillStyle=I;x.font='900 54px sans-serif';x.fillText(Math.max(1,Math.ceil(-e)),W/2,40)}const top=e<0?74:20,h=H-top-16;DX(x,W,h,W/2,top+h/2,W-24,()=>dHop(x,c.k,c.i,f,a,g));return}
  const X=W/2-34,Y=Math.min(H/2-34,X),to=v=>[W/2+v[0]*X,H/2+v[1]*Y];x.strokeStyle='#cfd2d8';x.lineWidth=5;x.beginPath();for(let i=0;i<=60;i++)x.lineTo(...to(at(i/60)));x.stroke();if(e<0){x.fillStyle=I;x.font='900 90px sans-serif';x.fillText(Math.max(1,Math.ceil(-e)),W/2,H/2)}dot(x,...to(p),17)}
-function drawQ(){const c=cur,[x,W,H]=fit(),i=Math.max(0,c.ci),g=c.cu[i],sec=g[4]?.r,nx=(sec?c.cu.find((q,j)=>j>i&&q[4].s)?.[0]:c.cu[i+1]?.[0])??c.tot,g0=sec?c.cu.findLast((q,j)=>j<=i&&q[4].s)[0]:g[0],lag=c.off?0:Math.min(.1,(performance.now()-c.last)/1000),t=Math.max(0,c.tot-c.left+lag-g[0]),k=/trk|near|mind|mix|rally/.test(c.k)&&!g[4]?.big,pd=PD(c.k),ls=(c.k==='ball'||c.k==='wall'&&i?`${g[1]}\n${Math.floor(t/pd)+1}回目 ${t%pd<pd*.12?'投げる':t%pd<pd*(c.k==='wall'?.74:.62)?'目で追う':'取る'}`:g[1]).split('\n'),lo=H>=400;
+function drawQ(){const c=cur,[x,W,H]=fit(),i=Math.max(0,c.ci),g=c.cu[i],sec=g[4]?.r,nx=(sec?c.cu.find((q,j)=>j>i&&q[4].s)?.[0]:c.cu[i+1]?.[0])??c.tot,g0=sec?c.cu.findLast((q,j)=>j<=i&&q[4].s)[0]:g[0],lag=c.off?0:Math.min(.1,(performance.now()-c.last)/1000),t=Math.max(0,c.tot-c.left+lag-g[0]),k=/trk|near|mind|mix|rally|jump/.test(c.k)&&!g[4]?.big,pd=PD(c.k),ls=(c.k==='ball'||c.k==='wall'&&i?`${g[1]}\n${Math.floor(t/pd)+1}回目 ${t%pd<pd*.12?'投げる':t%pd<pd*(c.k==='wall'?.74:.62)?'目で追う':'取る'}`:g[1]).split('\n'),lo=H>=400;
  const z=Math.min(k?46:52,(W-40)/Math.max(...ls.map(l=>[...l].reduce((a,q)=>a+(q<'~'?.62:1),0))));x.fillStyle=I;x.font=`900 ${z}px sans-serif`;ls.forEach((l,j)=>x.fillText(l,W/2,14+z*.7+j*z*1.2));const y=14+z*.7+ls.length*z*1.2-z*.35;
  x.fillStyle='#e3e5ea';x.fillRect(20,y,W-40,7);x.fillStyle=B;x.fillRect(20,y,(W-40)*Math.min(1,(t+g[0]-g0)/(nx-g0)),7);
  const n=Math.floor(i/2)+1,o={n,g,part:/の[123]|目で/.test(g[1])};
